@@ -1,0 +1,23 @@
+{
+  "$comment": "파일당 줄 수 한도. 기본값은 가정(assumption)이며 사용자 승인 후 바꿀 수 있다. 규칙은 위에서부터 처음 맞는 것 하나만 적용된다. warnRatio 이상이면 경고, maxLines 초과면 차단.",
+  "warnRatio": 0.8,
+  "maxLineLength": 160,
+  "exclude": [
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "android/**",
+    "ios/**",
+    "**/*.d.ts",
+    "**/*.generated.*",
+    "**/package-lock.json",
+    "public/assets/**"
+  ],
+  "rules": [
+    { "glob": "**/*.{test,spec}.{ts,tsx,js,mjs}", "maxLines": 400 },
+    { "glob": "**/*.{ts,tsx,js,mjs,cjs,jsx}", "maxLines": 300 },
+    { "glob": "**/*.{css,html}", "maxLines": 300 },
+    { "glob": "CLAUDE.md", "maxLines": 200 },
+    { "glob": ".claude/rules/**/*.md", "maxLines": 150 }
+  ]
+}
