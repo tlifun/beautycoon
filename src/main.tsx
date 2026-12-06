@@ -3,6 +3,7 @@ import { GameController } from './app/GameController';
 import { defaultBalance } from './data/balanceSchema';
 import { createGame } from './game/main';
 import { initI18n } from './i18n';
+import { browserStore } from './services/save/browserStore';
 import { EventBus } from './shared/EventBus';
 import { App } from './ui/App';
 import './ui/base.css';
@@ -19,7 +20,7 @@ function boot(): void {
   const controller = new GameController({
     balance: defaultBalance,
     bus,
-    store: window.localStorage,
+    store: browserStore(),
     clock: () => Date.now(),
   });
 
