@@ -1,0 +1,30 @@
+{
+  "hud": {
+    "income": "{{amount}}/sec",
+    "stage_name": "One-room workshop",
+    "goal": "{{percent}}% to the factory",
+    "goal_done": "Ready to move to a factory! (next update)"
+  },
+  "office": { "tap_hint": "Tap the room to make products yourself" },
+  "actions": {
+    "hire": "Hire",
+    "hire_desc": "Staff {{count}}/{{max}}",
+    "hire_full": "The room is full",
+    "equipment": "Equipment",
+    "equipment_desc": "Lv.{{level}} · output +{{bonus}}%",
+    "marketing": "Flyers",
+    "marketing_desc": "Lv.{{level}} · sell rate +{{bonus}}%",
+    "price_title": "Price Lv.{{level}}",
+    "price_desc": "Price {{price}} · sell rate {{sold}}%",
+    "price_down": "Lower price",
+    "price_up": "Raise price"
+  },
+  "offline": {
+    "title": "Welcome back!",
+    "body": "While you were away for {{duration}}, the workshop earned {{amount}} gold.",
+    "claim": "Collect",
+    "claim_double": "Watch ad for 2× (coming soon)"
+  },
+  "time": { "hours_minutes": "{{h}}h {{m}}m", "minutes": "{{m}}m" },
+  "product": { "toner": "Hydrating toner" }
+}

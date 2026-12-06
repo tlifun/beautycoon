@@ -1,0 +1,21 @@
+{
+  "startGold": 50,
+  "tickSeconds": 1,
+  "autosaveSeconds": 10,
+  "offline": { "maxHours": 8, "efficiency": 0.5, "minSecondsToReport": 60 },
+  "product": { "baseUnitPrice": 2, "unitsPerWorkerPerSecond": 0.5, "unitsPerTap": 1 },
+  "price": {
+    "minLevel": 1,
+    "maxLevel": 10,
+    "startLevel": 3,
+    "priceStepPerLevel": 0.25,
+    "demandDropPerLevel": 0.09,
+    "minDemand": 0.1
+  },
+  "workers": { "start": 1, "max": 3, "baseHireCost": 40, "hireCostGrowth": 3 },
+  "upgrades": {
+    "equipment": { "baseCost": 15, "costGrowth": 1.15, "bonusPerLevel": 0.1 },
+    "marketing": { "baseCost": 40, "costGrowth": 1.2, "bonusPerLevel": 0.08 }
+  },
+  "stageGoal": { "totalEarned": 20000 }
+}
