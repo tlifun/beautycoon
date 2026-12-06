@@ -49,6 +49,7 @@ TypeScript 는 6.0.x 로 고정한다. typescript-eslint 8 이 TypeScript 7 을 
 | `.css/.html`             | 300줄 | 240줄     |
 | `CLAUDE.md`              | 200줄 | 160줄     |
 | `.claude/rules/*.md`     | 150줄 | 120줄     |
+| `.claude/agents/*.md`    | 150줄 | 120줄     |
 | 한 줄 길이(코드)         | 160자 | -         |
 
 - 80% 를 넘으면 경고가 온다 → 기능을 더 넣기 전에 분리 계획부터 세운다.

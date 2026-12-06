@@ -18,6 +18,7 @@
     { "glob": "**/*.{ts,tsx,js,mjs,cjs,jsx}", "maxLines": 300 },
     { "glob": "**/*.{css,html}", "maxLines": 300 },
     { "glob": "CLAUDE.md", "maxLines": 200 },
-    { "glob": ".claude/rules/**/*.md", "maxLines": 150 }
+    { "glob": ".claude/rules/**/*.md", "maxLines": 150 },
+    { "glob": ".claude/agents/**/*.md", "maxLines": 150 }
   ]
 }
