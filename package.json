@@ -35,6 +35,7 @@
     "@preact/signals": "^2.11.4",
     "break_eternity.js": "^2.2.2",
     "i18next": "^27.2.11",
+    "mitt": "^3.0.1",
     "phaser": "^4.2.1",
     "preact": "^11.3.0",
     "zod": "^4.6.7"

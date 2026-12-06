@@ -7,8 +7,9 @@ export const SAVE_SCHEMA_VERSION = 1;
 /** Decimal values are stored as strings so huge numbers survive JSON. */
 const DecimalString = z
   .string()
-  .regex(/^-?[\d.]*e?[\d.e+-]*$/i)
-  .refine((s) => /\d/.test(s) && !new Decimal(s).isNan(), 'not a number');
+  .regex(/^[\d.]*e?[\d.e+-]*$/i)
+  .refine((s) => /\d/.test(s) && !new Decimal(s).isNan(), 'not a number')
+  .refine((s) => new Decimal(s).gte(0), 'negative');
 const Level = z.number().int().nonnegative();
 
 export const SaveV1Schema = z.object({

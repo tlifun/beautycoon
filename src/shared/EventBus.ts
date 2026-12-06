@@ -1,4 +1,6 @@
 import type Decimal from 'break_eternity.js';
+import mitt, { type Emitter } from 'mitt';
+import type { OfflineResult } from '../core/offline';
 import type { GameState } from '../core/state';
 import type { GameEvent } from './keys';
 
@@ -8,28 +10,25 @@ export interface EventMap {
   [GameEvent.Earned]: Decimal;
   [GameEvent.Tapped]: Decimal;
   [GameEvent.TapRequested]: undefined;
+  [GameEvent.OfflineReady]: OfflineResult;
 }
 
-type Listener<K extends keyof EventMap> = (payload: EventMap[K]) => void;
+/** Mapped copy of EventMap: type aliases get the implicit index signature mitt requires. */
+type Events = { [K in keyof EventMap]: EventMap[K] };
 
-/** Minimal typed pub/sub, the only channel between Phaser, Preact and the controller. */
+/** Typed pub/sub (mitt), the only channel between Phaser, Preact and the controller. */
 export class EventBus {
-  private readonly listeners = new Map<keyof EventMap, Set<(payload: never) => void>>();
+  private readonly emitter: Emitter<Events> = mitt<Events>();
 
-  on<K extends keyof EventMap>(event: K, listener: Listener<K>): () => void {
-    let set = this.listeners.get(event);
-    if (!set) {
-      set = new Set();
-      this.listeners.set(event, set);
-    }
-    set.add(listener);
-    return () => set.delete(listener);
+  /** Subscribes and returns the matching unsubscribe function. */
+  on<K extends keyof EventMap>(event: K, listener: (payload: EventMap[K]) => void): () => void {
+    this.emitter.on(event, listener);
+    return () => {
+      this.emitter.off(event, listener);
+    };
   }
 
   emit<K extends keyof EventMap>(event: K, payload: EventMap[K]): void {
-    const set = this.listeners.get(event) as Set<Listener<K>> | undefined;
-    set?.forEach((listener) => {
-      listener(payload);
-    });
+    this.emitter.emit(event, payload);
   }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '../../core/state';
 import { testBalance } from '../../core/testBalance';
 import { StorageKey } from '../../shared/keys';
@@ -30,10 +30,23 @@ describe('localSave', () => {
   });
   it('backs up a corrupt save instead of discarding it', () => {
     const store = memoryStore({ [StorageKey.Save]: '{not json' });
-    const original = console.error;
-    console.error = () => undefined;
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(loadGame(store).kind).toBe('corrupt');
-    console.error = original;
     expect(store.data[StorageKey.SaveBackup]).toBe('{not json');
+    spy.mockRestore();
+  });
+  it('keeps the first backup and survives a failing backup write', () => {
+    const store = memoryStore({ [StorageKey.Save]: 'bad2', [StorageKey.SaveBackup]: 'bad1' });
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(loadGame(store).kind).toBe('corrupt');
+    expect(store.data[StorageKey.SaveBackup]).toBe('bad1');
+    const throwing: KeyValueStore = {
+      getItem: (key) => (key === StorageKey.Save ? 'bad' : null),
+      setItem: () => {
+        throw new Error('quota');
+      },
+    };
+    expect(loadGame(throwing).kind).toBe('corrupt');
+    spy.mockRestore();
   });
 });

@@ -24,6 +24,7 @@ export function ActionPanel({ balance, state, controller }: ActionPanelProps) {
     <section class="panel">
       <PriceControl
         level={state.priceLevel}
+        minLevel={balance.price.minLevel}
         maxLevel={balance.price.maxLevel}
         price={money(unitPrice(balance, state.priceLevel))}
         soldPercent={percent(soldFraction(balance, state.priceLevel, state.marketingLevel))}

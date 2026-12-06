@@ -6,6 +6,7 @@ import { initI18n } from './i18n';
 import { browserStore } from './services/save/browserStore';
 import { EventBus } from './shared/EventBus';
 import { App } from './ui/App';
+import { money } from './ui/formatters';
 import './ui/base.css';
 import './ui/controls.css';
 
@@ -24,12 +25,13 @@ function boot(): void {
     clock: () => Date.now(),
   });
 
-  createGame(gameHost, bus, controller.current);
+  createGame(gameHost, bus, controller.current, money);
   render(<App balance={defaultBalance} controller={controller} bus={bus} />, uiHost);
   controller.start();
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') controller.save();
+    if (document.visibilityState === 'hidden') controller.pause();
+    else controller.resume();
   });
   window.addEventListener('pagehide', () => {
     controller.save();

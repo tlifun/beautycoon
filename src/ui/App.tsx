@@ -1,9 +1,10 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { GameController } from '../app/GameController';
 import { stageProgress } from '../core/economy';
 import type { Balance } from '../data/balanceSchema';
 import { t } from '../i18n';
 import type { EventBus } from '../shared/EventBus';
+import { GameEvent } from '../shared/keys';
 import { ActionPanel } from './actions/ActionPanel';
 import { Hud } from './hud/Hud';
 import { OfflinePopup } from './popups/OfflinePopup';
@@ -18,6 +19,7 @@ interface AppProps {
 export function App({ balance, controller, bus }: AppProps) {
   const state = useGameState(controller, bus);
   const [offline, setOffline] = useState(controller.offlineReward);
+  useEffect(() => bus.on(GameEvent.OfflineReady, setOffline), [bus]);
 
   return (
     <div class="ui">
@@ -32,7 +34,7 @@ export function App({ balance, controller, bus }: AppProps) {
         <OfflinePopup
           reward={offline}
           onClaim={() => {
-            controller.claimOffline(1);
+            controller.acknowledgeOffline();
             setOffline(null);
           }}
         />

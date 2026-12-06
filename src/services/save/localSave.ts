@@ -25,8 +25,17 @@ export function loadGame(store: KeyValueStore): LoadResult {
   } catch (error) {
     console.error('Save is not valid JSON', error);
   }
-  store.setItem(StorageKey.SaveBackup, text);
+  backupCorruptSave(store, text);
   return { kind: 'corrupt' };
+}
+
+/** Keeps the first corrupt save for recovery; never throws, so a full disk cannot block startup. */
+function backupCorruptSave(store: KeyValueStore, text: string): void {
+  try {
+    if (store.getItem(StorageKey.SaveBackup) === null) store.setItem(StorageKey.SaveBackup, text);
+  } catch (error) {
+    console.error('Could not back up corrupt save', error);
+  }
 }
 
 export function saveGame(store: KeyValueStore, state: GameState, now: number): void {

@@ -27,6 +27,20 @@ export function createInitialState(balance: Balance, now: number): GameState {
 
 /** Adds earned gold to both the wallet and the lifetime total. */
 export function addEarnings(state: GameState, amount: Decimal): GameState {
-  if (amount.lte(0)) return state;
+  if (!amount.gt(0)) return state;
   return { ...state, gold: state.gold.add(amount), totalEarned: state.totalEarned.add(amount) };
+}
+
+function clampInt(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.floor(value)));
+}
+
+/** Pulls loaded values back inside what the current balance table allows (e.g. after a balance change). */
+export function clampToBalance(balance: Balance, state: GameState): GameState {
+  const { minLevel, maxLevel } = balance.price;
+  return {
+    ...state,
+    workers: clampInt(state.workers, 0, balance.workers.max),
+    priceLevel: clampInt(state.priceLevel, minLevel, maxLevel),
+  };
 }

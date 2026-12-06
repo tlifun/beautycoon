@@ -2,20 +2,28 @@ import { t } from '../../i18n';
 
 interface PriceControlProps {
   level: number;
+  minLevel: number;
   maxLevel: number;
   price: string;
   soldPercent: string;
   onChange: (delta: number) => void;
 }
 
-export function PriceControl({ level, maxLevel, price, soldPercent, onChange }: PriceControlProps) {
+export function PriceControl({
+  level,
+  minLevel,
+  maxLevel,
+  price,
+  soldPercent,
+  onChange,
+}: PriceControlProps) {
   return (
     <div class="price">
       <button
         type="button"
         class="price-step"
         aria-label={t('actions.price_down')}
-        disabled={level <= 1}
+        disabled={level <= minLevel}
         onClick={() => {
           onChange(-1);
         }}
@@ -23,9 +31,7 @@ export function PriceControl({ level, maxLevel, price, soldPercent, onChange }: 
         −
       </button>
       <div class="price-body">
-        <span class="action-title">
-          {t('actions.price')} Lv.{level}
-        </span>
+        <span class="action-title">{t('actions.price_title', { level })}</span>
         <span class="price-dots" aria-hidden="true">
           {Array.from({ length: maxLevel }, (_, i) => (
             <i key={i} class={i < level ? 'on' : ''} />

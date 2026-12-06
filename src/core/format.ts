@@ -21,18 +21,32 @@ const EN_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'D
 
 export type NumberLocale = 'ko' | 'en';
 
+function digitsFor(value: number): number {
+  return value >= 100 ? 0 : value >= 10 ? 1 : 2;
+}
+
+/** Rounds for display; trailing zeros are dropped only after a decimal point. */
 function trimmed(value: number): string {
-  const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
-  return value.toFixed(digits).replace(/\.?0+$/, '');
+  const digits = digitsFor(value);
+  const text = value.toFixed(digits);
+  return digits === 0 ? text : text.replace(/\.?0+$/, '');
+}
+
+function rounded(value: number): number {
+  return Number(value.toFixed(digitsFor(value)));
 }
 
 function formatWithUnits(value: Decimal, units: readonly string[], step: number): string {
-  const exponent = Math.floor(value.log10().toNumber() / step);
-  const index = Math.min(exponent, units.length - 1);
-  if (exponent > index) return value.toExponential(2).replace('+', '');
-  const unit = units.at(index) ?? '';
-  const scaled = value.div(Decimal.pow(10, index * step)).toNumber();
-  return `${trimmed(scaled)}${unit}`;
+  let index = Math.floor(value.log10().toNumber() / step);
+  if (index >= units.length) return value.toExponential(2).replace('+', '');
+  let scaled = value.div(Decimal.pow(10, index * step)).toNumber();
+  // 9999.6만 rounds to 10000만: carry into the next unit (1억).
+  if (rounded(scaled) >= 10 ** step) {
+    if (index + 1 >= units.length) return value.toExponential(2).replace('+', '');
+    index += 1;
+    scaled /= 10 ** step;
+  }
+  return `${trimmed(scaled)}${units.at(index) ?? ''}`;
 }
 
 /**

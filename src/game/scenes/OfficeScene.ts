@@ -1,8 +1,6 @@
 import type Decimal from 'break_eternity.js';
 import * as Phaser from 'phaser';
-import { formatNumber } from '../../core/format';
 import type { GameState } from '../../core/state';
-import { currentLocale } from '../../i18n';
 import type { EventBus } from '../../shared/EventBus';
 import { GameEvent, SceneKey } from '../../shared/keys';
 import { FloatingTexts } from '../objects/FloatingTexts';
@@ -20,25 +18,28 @@ const SLOTS = [
   { x: 196, y: 530 },
 ] as const;
 
-const label = (amount: Decimal) => `+${formatNumber(amount, currentLocale())}`;
+/** Turns an amount into display text, e.g. Korean units. Injected so the scene stays locale-agnostic. */
+export type MoneyFormatter = (amount: Decimal) => string;
 
 /** The main office view. Pure presentation: all rules live in core via the controller. */
 export class OfficeScene extends Phaser.Scene {
   private readonly workers: Worker[] = [];
-  private floating!: FloatingTexts;
+  private floating: FloatingTexts | null = null;
   private lastTap = { x: DESIGN_WIDTH / 2, y: 400 };
   private nextWorker = 0;
 
   constructor(
     private readonly bus: EventBus,
     private readonly initial: GameState,
+    private readonly formatMoney: MoneyFormatter,
   ) {
     super(SceneKey.Office);
   }
 
   create(): void {
     drawRoom(this, ROOM);
-    this.floating = new FloatingTexts(this);
+    const floating = new FloatingTexts(this);
+    this.floating = floating;
     this.syncWorkers(this.initial.workers);
     this.setupTapZone();
 
@@ -50,7 +51,7 @@ export class OfficeScene extends Phaser.Scene {
         this.onEarned(amount);
       }),
       this.bus.on(GameEvent.Tapped, (amount) => {
-        this.floating.show(this.lastTap.x, this.lastTap.y - 20, label(amount));
+        floating.show(this.lastTap.x, this.lastTap.y - 20, this.label(amount));
       }),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -58,6 +59,10 @@ export class OfficeScene extends Phaser.Scene {
         unsubscribe();
       });
     });
+  }
+
+  private label(amount: Decimal): string {
+    return `+${this.formatMoney(amount)}`;
   }
 
   private setupTapZone(): void {
@@ -90,6 +95,6 @@ export class OfficeScene extends Phaser.Scene {
     });
     const worker = this.workers.at(this.nextWorker % this.workers.length);
     this.nextWorker += 1;
-    if (worker) this.floating.show(worker.x, worker.y - 90, label(amount));
+    if (worker) this.floating?.show(worker.x, worker.y - 90, this.label(amount));
   }
 }

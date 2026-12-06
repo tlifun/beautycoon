@@ -27,6 +27,7 @@ describe('parseSave rejects bad data', () => {
     ['null', null],
     ['wrong version', { ...toSave(createInitialState(balance, 0), 0), schemaVersion: 99 }],
     ['garbage gold', { ...toSave(createInitialState(balance, 0), 0), gold: 'lots' }],
+    ['negative gold', { ...toSave(createInitialState(balance, 0), 0), gold: '-5' }],
     ['negative workers', { ...toSave(createInitialState(balance, 0), 0), workers: -1 }],
   ])('%s', (_name, raw) => {
     expect(parseSave(raw).ok).toBe(false);

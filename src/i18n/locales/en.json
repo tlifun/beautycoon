@@ -14,7 +14,7 @@
     "equipment_desc": "Lv.{{level}} · output +{{bonus}}%",
     "marketing": "Flyers",
     "marketing_desc": "Lv.{{level}} · sell rate +{{bonus}}%",
-    "price": "Price",
+    "price_title": "Price Lv.{{level}}",
     "price_desc": "Price {{price}} · sell rate {{sold}}%",
     "price_down": "Lower price",
     "price_up": "Raise price"

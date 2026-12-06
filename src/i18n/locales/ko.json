@@ -14,7 +14,7 @@
     "equipment_desc": "Lv.{{level}} · 생산 +{{bonus}}%",
     "marketing": "전단 홍보",
     "marketing_desc": "Lv.{{level}} · 판매율 +{{bonus}}%",
-    "price": "가격",
+    "price_title": "가격 Lv.{{level}}",
     "price_desc": "판매가 {{price}} · 판매율 {{sold}}%",
     "price_down": "가격 내리기",
     "price_up": "가격 올리기"

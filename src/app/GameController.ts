@@ -1,7 +1,7 @@
 import type Decimal from 'break_eternity.js';
 import { incomePerSecond, tap, tapEarnings, tick } from '../core/economy';
 import { offlineEarnings, shouldReportOffline, type OfflineResult } from '../core/offline';
-import { addEarnings, createInitialState, type GameState } from '../core/state';
+import { addEarnings, clampToBalance, createInitialState, type GameState } from '../core/state';
 import { buyUpgrade, changePriceLevel, hireWorker, type UpgradeKind } from '../core/upgrades';
 import type { Balance } from '../data/balanceSchema';
 import { loadGame, saveGame, type KeyValueStore } from '../services/save/localSave';
@@ -18,6 +18,7 @@ export interface ControllerDeps {
 /**
  * Owns the single mutable game state for a session: runs the fixed tick,
  * applies player actions through core functions, autosaves and broadcasts changes.
+ * Offline earnings are credited immediately (so a reload can't lose them); the popup only reports them.
  */
 export class GameController {
   private state: GameState;
@@ -28,17 +29,18 @@ export class GameController {
   constructor(private readonly deps: ControllerDeps) {
     const now = deps.clock();
     const loaded = loadGame(deps.store);
-    this.state = loaded.kind === 'loaded' ? loaded.state : createInitialState(deps.balance, now);
-    if (loaded.kind === 'loaded') {
-      const offline = offlineEarnings(deps.balance, this.state, now);
-      if (shouldReportOffline(deps.balance, offline)) this.pendingOffline = offline;
-    }
+    this.state =
+      loaded.kind === 'loaded'
+        ? clampToBalance(deps.balance, loaded.state)
+        : createInitialState(deps.balance, now);
+    if (loaded.kind === 'loaded') this.creditOffline(now);
   }
 
   get current(): GameState {
     return this.state;
   }
 
+  /** The last offline reward not yet acknowledged by the player, if any. */
   get offlineReward(): OfflineResult | null {
     return this.pendingOffline;
   }
@@ -48,24 +50,30 @@ export class GameController {
   }
 
   start(): void {
-    const { balance } = this.deps;
-    this.timers.push(
-      setInterval(() => {
-        this.onTick();
-      }, balance.tickSeconds * 1000),
-      setInterval(() => {
-        this.save();
-      }, balance.autosaveSeconds * 1000),
-    );
-    this.unsubscribe = this.deps.bus.on(GameEvent.TapRequested, () => {
+    this.unsubscribe ??= this.deps.bus.on(GameEvent.TapRequested, () => {
       this.tap();
     });
+    this.startTimers();
+    this.publish();
+  }
+
+  /** App hidden: stop ticking (browsers throttle timers anyway) and save the moment we left. */
+  pause(): void {
+    this.stopTimers();
+    this.save();
+  }
+
+  /** App visible again: pay for the time away, then resume ticking. */
+  resume(): void {
+    if (this.timers.length > 0) return;
+    this.creditOffline(this.deps.clock());
+    this.save();
+    this.startTimers();
     this.publish();
   }
 
   stop(): void {
-    this.timers.forEach(clearInterval);
-    this.timers = [];
+    this.stopTimers();
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.save();
@@ -77,12 +85,8 @@ export class GameController {
     saveGame(this.deps.store, this.state, now);
   }
 
-  claimOffline(multiplier: number): void {
-    if (!this.pendingOffline) return;
-    this.state = addEarnings(this.state, this.pendingOffline.gold.mul(multiplier));
+  acknowledgeOffline(): void {
     this.pendingOffline = null;
-    this.publish();
-    this.save();
   }
 
   tap(): void {
@@ -102,6 +106,32 @@ export class GameController {
 
   changePrice(delta: number): void {
     this.apply(changePriceLevel(this.deps.balance, this.state, delta));
+  }
+
+  private creditOffline(now: number): void {
+    const offline = offlineEarnings(this.deps.balance, this.state, now);
+    this.state = addEarnings(this.state, offline.gold);
+    if (!shouldReportOffline(this.deps.balance, offline)) return;
+    this.pendingOffline = offline;
+    this.deps.bus.emit(GameEvent.OfflineReady, offline);
+  }
+
+  private startTimers(): void {
+    const { balance } = this.deps;
+    this.stopTimers();
+    this.timers.push(
+      setInterval(() => {
+        this.onTick();
+      }, balance.tickSeconds * 1000),
+      setInterval(() => {
+        this.save();
+      }, balance.autosaveSeconds * 1000),
+    );
+  }
+
+  private stopTimers(): void {
+    this.timers.forEach(clearInterval);
+    this.timers = [];
   }
 
   private apply(next: GameState | null): void {

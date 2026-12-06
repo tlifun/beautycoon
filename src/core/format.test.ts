@@ -13,6 +13,10 @@ describe('formatNumber (ko)', () => {
     [987654321, '9.88억'],
     [1.5e12, '1.5조'],
     [-12345, '-1.23만'],
+    [1_000_000, '100만'],
+    [1_200_000, '120만'],
+    [10_000_000, '1000만'],
+    [99_999_999, '1억'],
   ])('%s → %s', (input, expected) => {
     expect(formatNumber(input)).toBe(expected);
   });
@@ -26,6 +30,9 @@ describe('formatNumber (en)', () => {
     [999, '999'],
     [1234, '1.23K'],
     [45_600_000, '45.6M'],
+    [100_000, '100K'],
+    [200_000_000, '200M'],
+    [999_999, '1M'],
   ])('%s → %s', (input, expected) => {
     expect(formatNumber(input, 'en')).toBe(expected);
   });

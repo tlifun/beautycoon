@@ -11,5 +11,6 @@ export const GameEvent = {
   Earned: 'earned',
   Tapped: 'tapped',
   TapRequested: 'tap-requested',
+  OfflineReady: 'offline-ready',
 } as const;
 export type GameEvent = (typeof GameEvent)[keyof typeof GameEvent];
