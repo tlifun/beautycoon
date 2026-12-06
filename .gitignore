@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.p8
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store
