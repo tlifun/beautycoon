@@ -77,6 +77,30 @@ src/
 typescript, phaser, preact-ui, core-logic(방치·경제·세이브), firebase, monetization(광고·결제),
 capacitor, i18n, testing.
 
+## 에이전트팀 (`.claude/agents/`)
+
+메인 세션이 팀장이다. 일을 나눠 맡기고, 결과를 합쳐 커밋·PR 하는 것은 팀장만 한다.
+
+| 담당            | 맡는 일                                       | 모델   |
+| --------------- | --------------------------------------------- | ------ |
+| `tech-scout`    | 라이브러리·최신 SDK 문서 조사 (읽기 전용)     | sonnet |
+| `game-designer` | 경제·밸런싱 수치, `src/data/*.json`           | opus   |
+| `core-dev`      | `src/core`, 스키마, 세이브 로직 + 테스트      | 상속   |
+| `phaser-dev`    | `src/game` (Phaser 4 화면)                    | 상속   |
+| `ui-dev`        | `src/ui`, `src/i18n` (Preact·번역)            | 상속   |
+| `platform-dev`  | `src/services`, `src/platform`, Capacitor·SDK | 상속   |
+| `qa-tester`     | 검사 실행·테스트 보강 (제품 코드는 안 고침)   | sonnet |
+| `code-reviewer` | 규칙·버그 리뷰 (읽기 전용)                    | opus   |
+
+넘기는 순서: tech-scout → game-designer → core-dev → (phaser-dev · ui-dev · platform-dev) →
+qa-tester → code-reviewer → 팀장이 커밋·PR. 작은 수정은 팀장이 직접 하고 qa-tester 만 거친다.
+
+- **파일 주인은 한 명.** 위 표의 폴더 밖 파일은 고치지 않고, 필요한 변경을 결과에 적어 넘긴다.
+- **맡길 때 전부 적는다.** 서브에이전트는 대화 내용을 모른다. 목표·대상 파일·완료 기준을 프롬프트에 쓴다.
+- 서브에이전트에게도 같은 CLAUDE.md·rules·훅(줄 수 한도·보호 파일)이 그대로 적용된다.
+- 병렬 작업은 서로 다른 폴더일 때만. 에이전트 팀(실험 기능, `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`)은
+  기본으로 켜지 않는다. 켜면 위 정의를 팀원 역할로 그대로 쓴다.
+
 ## 커밋·PR
 
 - 작은 단위로 커밋. 메시지는 영어 명령형(`Add offline earnings calculator`).
