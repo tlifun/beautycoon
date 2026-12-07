@@ -2,7 +2,16 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  copyFileSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  existsSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -120,4 +129,37 @@ test('protect-files: .env 는 deny, 훅 설정은 ask, 일반 파일은 통과',
   assert.equal(p('.env.example'), null);
   assert.equal(p('.claude/line-limits.json').hookSpecificOutput.permissionDecision, 'ask');
   assert.equal(p('src/main.ts'), null);
+});
+
+test('settings.json: 모든 훅은 셸 없이(node + args) 실행해 macOS·Linux·Windows 에서 같게 동작', () => {
+  const settings = JSON.parse(readFileSync(path.join(REPO, '.claude/settings.json'), 'utf8'));
+  const hooks = Object.values(settings.hooks).flatMap((groups) => groups.flatMap((g) => g.hooks));
+  assert.ok(hooks.length > 0);
+  for (const h of hooks) {
+    assert.equal(h.command, 'node', JSON.stringify(h));
+    assert.equal(h.args.length, 1);
+    assert.match(h.args[0], /^\$\{CLAUDE_PROJECT_DIR\}\/\.claude\/hooks\/[\w-]+\.mjs$/);
+    assert.ok(existsSync(path.join(REPO, h.args[0].replace('${CLAUDE_PROJECT_DIR}/', ''))));
+  }
+});
+
+test('format-lint: 설치된 Prettier 를 셸 없이 찾아 실행해 파일을 정리', (t) => {
+  if (!existsSync(path.join(REPO, 'node_modules', 'prettier'))) return t.skip('npm ci 전');
+  symlinkSync(path.join(REPO, 'node_modules'), path.join(root, 'node_modules'), 'junction');
+  writeFileSync(path.join(root, 'src/messy.json'), '{"a":1,\n"b":[1,2]}');
+  runHook('format-lint.mjs', {
+    tool_name: 'Write',
+    tool_input: { file_path: path.join(root, 'src/messy.json') },
+  });
+  assert.equal(
+    readFileSync(path.join(root, 'src/messy.json'), 'utf8'),
+    '{ "a": 1, "b": [1, 2] }\n',
+  );
+});
+
+test('session-setup: 의존성이 이미 있으면 아무것도 하지 않고 조용히 끝남', () => {
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ engines: { node: '>=1' } }));
+  writeFileSync(path.join(root, 'package-lock.json'), '{}');
+  mkdirSync(path.join(root, 'node_modules'));
+  assert.equal(runHook('session-setup.mjs', { source: 'startup' }), null);
 });
