@@ -1,0 +1,63 @@
+{
+  "hud": {
+    "income": "{{amount}}/sec",
+    "goal": "{{percent}}% to the factory",
+    "goal_done": "Ready to move to a factory! (next update)",
+    "stage_label": "Company stage {{stage}}",
+    "gem_shop": "Gem shop",
+    "settings": "Settings"
+  },
+  "office": {
+    "tap_hint": "Tap to make products yourself · drag to look around"
+  },
+  "actions": {
+    "hire": "Hire",
+    "hire_desc": "Staff {{count}}/{{max}}",
+    "hire_full": "The room is full",
+    "equipment": "Equipment",
+    "equipment_desc": "Lv.{{level}} · output +{{bonus}}%",
+    "marketing": "Flyers",
+    "marketing_desc": "Lv.{{level}} · sell rate +{{bonus}}%",
+    "price_title": "Price Lv.{{level}}",
+    "price_desc": "Price {{price}} · sell rate {{sold}}%",
+    "price_down": "Lower price",
+    "price_up": "Raise price"
+  },
+  "offline": {
+    "title": "Welcome back!",
+    "body": "While you were away for {{duration}}, the workshop earned {{amount}} gold.",
+    "claim": "Collect",
+    "claim_double": "Watch ad for 2× (coming soon)"
+  },
+  "time": {
+    "hours_minutes": "{{h}}h {{m}}m",
+    "minutes": "{{m}}m"
+  },
+  "product": {
+    "toner": "Hydrating toner"
+  },
+  "side": {
+    "label": "Shortcuts",
+    "free_gold": "Free gold",
+    "daily_gift": "Daily gift",
+    "booster": "Booster"
+  },
+  "menu": {
+    "label": "Menu",
+    "shop": "Shop",
+    "phone": "Phone",
+    "map": "Map",
+    "shop_title": "Run the workshop",
+    "close": "Close"
+  },
+  "common": {
+    "coming_soon": "Coming soon!"
+  },
+  "rooms": {
+    "workshop": "Workshop",
+    "factory": "Factory",
+    "store": "Store",
+    "open_tag": "{{number}} {{name}}",
+    "locked_tag": "{{name}} · coming soon"
+  }
+}

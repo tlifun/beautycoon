@@ -1,0 +1,183 @@
+.coin {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3c4, var(--gold) 45%, var(--gold-dark));
+  border: 2px solid var(--gold-dark);
+}
+
+.coin.small {
+  width: 14px;
+  height: 14px;
+  border-width: 1px;
+}
+
+.coin.big {
+  width: 64px;
+  height: 64px;
+  border-width: 3px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.action,
+.price {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--line);
+}
+
+.action {
+  min-height: 96px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.action:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.action-title {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.action-desc {
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.action-cost {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 8px;
+}
+
+.price-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.price-step {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: white;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--accent-dark);
+  cursor: pointer;
+}
+
+.price-step:disabled {
+  background: var(--disabled);
+  box-shadow: none;
+}
+
+.price-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.price-dots i {
+  width: 14px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--disabled);
+}
+
+.price-dots i.on {
+  background: var(--gold);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(74 51 64 / 45%);
+  padding: 24px;
+}
+
+.popup {
+  width: 100%;
+  max-width: 320px;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 24px 20px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.popup h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.popup p {
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+
+.primary,
+.secondary {
+  font: inherit;
+  font-weight: 800;
+  min-height: 48px;
+  border-radius: 24px;
+  border: none;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 4px 0 var(--accent-dark);
+}
+
+.secondary {
+  background: var(--disabled);
+  color: var(--ink-soft);
+}
