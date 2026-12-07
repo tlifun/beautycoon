@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { Palette } from '../palette';
+import { FLOATING_DEPTH } from './IsoRoom';
 
 const POOL_SIZE = 12;
 
@@ -12,13 +13,14 @@ export class FloatingTexts {
     for (let i = 0; i < POOL_SIZE; i += 1) {
       const text = scene.add.text(0, 0, '', {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '20px',
+        fontSize: '16px',
+        resolution: 3,
         fontStyle: 'bold',
         color: Palette.gold,
         stroke: Palette.stroke,
         strokeThickness: 5,
       });
-      text.setOrigin(0.5).setDepth(10).setVisible(false);
+      text.setOrigin(0.5).setDepth(FLOATING_DEPTH).setVisible(false);
       this.pool.push(text);
     }
   }
@@ -32,7 +34,7 @@ export class FloatingTexts {
     this.scene.tweens.add({ targets: text, scale: 1, duration: 120, ease: 'Back.easeOut' });
     this.scene.tweens.add({
       targets: text,
-      y: y - 60,
+      y: y - 40,
       alpha: 0,
       delay: 250,
       duration: 700,

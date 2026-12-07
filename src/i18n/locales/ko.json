@@ -1,11 +1,15 @@
 {
   "hud": {
     "income": "초당 {{amount}}",
-    "stage_name": "방 한 칸 공방",
     "goal": "공장 이전까지 {{percent}}%",
-    "goal_done": "공장 이전 준비 완료! (다음 업데이트)"
+    "goal_done": "공장 이전 준비 완료! (다음 업데이트)",
+    "stage_label": "회사 {{stage}}단계",
+    "gem_shop": "보석 상점",
+    "settings": "설정"
   },
-  "office": { "tap_hint": "방을 톡 눌러 대표가 직접 만들기" },
+  "office": {
+    "tap_hint": "화면을 톡 누르면 대표가 직접 만들어요 · 끌어서 둘러보기"
+  },
   "actions": {
     "hire": "직원 채용",
     "hire_desc": "직원 {{count}}/{{max}}명",
@@ -25,6 +29,35 @@
     "claim": "받기",
     "claim_double": "광고 보고 2배 (준비 중)"
   },
-  "time": { "hours_minutes": "{{h}}시간 {{m}}분", "minutes": "{{m}}분" },
-  "product": { "toner": "수분 토너" }
+  "time": {
+    "hours_minutes": "{{h}}시간 {{m}}분",
+    "minutes": "{{m}}분"
+  },
+  "product": {
+    "toner": "수분 토너"
+  },
+  "side": {
+    "label": "바로가기",
+    "free_gold": "무료 골드",
+    "daily_gift": "출석 선물",
+    "booster": "부스터"
+  },
+  "menu": {
+    "label": "메뉴",
+    "shop": "상점",
+    "phone": "폰",
+    "map": "지도",
+    "shop_title": "공방 운영",
+    "close": "닫기"
+  },
+  "common": {
+    "coming_soon": "곧 열려요! 조금만 기다려 주세요"
+  },
+  "rooms": {
+    "workshop": "공방",
+    "factory": "공장",
+    "store": "매장",
+    "open_tag": "{{number}} {{name}}",
+    "locked_tag": "{{name}} · 곧 열려요"
+  }
 }
