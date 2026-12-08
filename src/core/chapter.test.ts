@@ -1,6 +1,6 @@
 import Decimal from 'break_eternity.js';
 import { describe, expect, it } from 'vitest';
-import { ChapterStep, buyAutoPress, chapterProgress } from './chapter';
+import { ChapterStep, autoPressUnlocked, buyAutoPress, chapterProgress } from './chapter';
 import { createInitialState } from './state';
 import { testBalance } from './testBalance';
 
@@ -31,13 +31,19 @@ describe('chapterProgress', () => {
 });
 
 describe('buyAutoPress', () => {
+  const ready = () => ({ ...fresh(), totalGathered: goal, totalPressed: 1 });
   it('charges the cost once and turns the press on', () => {
-    const s = buyAutoPress(balance, { ...fresh(), gold: new Decimal(cost + 5) });
+    const s = buyAutoPress(balance, { ...ready(), gold: new Decimal(cost + 5) });
     expect(s?.autoPressOwned).toBe(true);
     expect(s?.gold.toNumber()).toBe(5);
     if (s) expect(buyAutoPress(balance, { ...s, gold: new Decimal(cost * 2) })).toBeNull();
   });
   it('refuses when the player cannot afford it', () => {
-    expect(buyAutoPress(balance, { ...fresh(), gold: new Decimal(cost - 1) })).toBeNull();
+    expect(buyAutoPress(balance, { ...ready(), gold: new Decimal(cost - 1) })).toBeNull();
+  });
+  it('stays locked until the gather and first-press steps are done', () => {
+    expect(buyAutoPress(balance, { ...fresh(), gold: new Decimal(cost * 2) })).toBeNull();
+    expect(autoPressUnlocked(balance, fresh())).toBe(false);
+    expect(autoPressUnlocked(balance, ready())).toBe(true);
   });
 });

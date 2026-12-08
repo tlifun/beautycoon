@@ -137,7 +137,12 @@ describe('GameController chapter 1', () => {
 
   it('finishes the chapter when the automatic press is bought, then presses by itself', () => {
     const store = memoryStore();
-    const rich = { ...createInitialState(balance, 0), gold: new Decimal(balance.autoPress.cost) };
+    const rich = {
+      ...createInitialState(balance, 0),
+      gold: new Decimal(balance.autoPress.cost),
+      totalGathered: balance.chapter.gatherGoal,
+      totalPressed: 1,
+    };
     saveGame(store, withBag(rich, { petal: 30 }), 0);
     const bus = new EventBus();
     const controller = new GameController({ balance, bus, store, clock: () => 0 });
@@ -149,7 +154,7 @@ describe('GameController chapter 1', () => {
     expect(controller.current.autoPressOwned).toBe(true);
     controller.start();
     vi.advanceTimersByTime(balance.autoPress.intervalSeconds * 1000);
-    expect(controller.current.totalPressed).toBe(1);
+    expect(controller.current.totalPressed).toBe(2);
     controller.stop();
   });
 });

@@ -44,9 +44,14 @@ export function autoPressCost(balance: Balance): Decimal {
   return new Decimal(balance.autoPress.cost);
 }
 
-/** Buys the automatic press (finishes chapter 1). Null when already owned or unaffordable. */
+/** Whether the shop offers the press yet: only after gathering and a first hand press. */
+export function autoPressUnlocked(balance: Balance, state: GameState): boolean {
+  return chapterProgress(balance, state).step === ChapterStep.AutoPress;
+}
+
+/** Buys the automatic press (finishes chapter 1). Null when locked, owned or unaffordable. */
 export function buyAutoPress(balance: Balance, state: GameState): GameState | null {
   const cost = autoPressCost(balance);
-  if (state.autoPressOwned || state.gold.lt(cost)) return null;
+  if (!autoPressUnlocked(balance, state) || state.gold.lt(cost)) return null;
   return { ...state, gold: state.gold.sub(cost), autoPressOwned: true, autoPressProgress: 0 };
 }

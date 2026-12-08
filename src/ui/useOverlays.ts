@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { OfflineResult } from '../core/offline';
-import { t } from '../i18n';
 import type { EventBus } from '../shared/EventBus';
 import { GameEvent } from '../shared/keys';
 import { useToast } from './toast/useToast';
@@ -24,16 +23,13 @@ export function useOverlays(bus: EventBus, initialOffline: OfflineResult | null)
         setSheet(null);
         setChapterClear(true);
       }),
-      bus.on(GameEvent.Gathered, ({ accepted }) => {
-        if (!accepted) showToast(t('ingredient.bag_full'));
-      }),
     ];
     return () => {
       off.forEach((unsubscribe) => {
         unsubscribe();
       });
     };
-  }, [bus, showToast]);
+  }, [bus]);
 
   return { offline, setOffline, sheet, setSheet, chapterClear, setChapterClear, toast, showToast };
 }

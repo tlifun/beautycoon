@@ -86,13 +86,14 @@ describe('autoPressTick', () => {
     expect(s.totalPressed).toBe(2);
     expect(s.ingredients).toEqual({ petal: 0, aloe: 0, herb: 0 });
   });
-  it('carries partial progress and waits, ready, when the bag is empty', () => {
+  it('carries partial progress and restarts the wait when the bag is empty', () => {
     const partial = autoPressTick(balance, owned({ petal: 3 }), interval / 2);
     expect(partial.totalPressed).toBe(0);
     expect(partial.autoPressProgress).toBeCloseTo(interval / 2);
     const idle = autoPressTick(balance, owned({}), interval * 10);
-    expect(idle.autoPressProgress).toBe(interval);
-    const refilled = autoPressTick(balance, withBag(idle, { petal: 3 }), 0.01);
-    expect(refilled.totalPressed).toBe(1);
+    expect(idle.autoPressProgress).toBe(0);
+    const refilled = withBag(idle, { petal: 3 });
+    expect(autoPressTick(balance, refilled, interval - 0.5).totalPressed).toBe(0);
+    expect(autoPressTick(balance, refilled, interval).totalPressed).toBe(1);
   });
 });

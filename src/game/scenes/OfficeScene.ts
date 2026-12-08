@@ -18,7 +18,7 @@ import {
 } from '../iso/layout';
 import { TILE_H, TILE_W, isoToScreen, tileRectBounds, type ScreenPoint } from '../iso/projection';
 import { FloatingTexts } from '../objects/FloatingTexts';
-import { IngredientSprouts } from '../objects/IngredientSprouts';
+import { IngredientSprouts, type LiveSprout } from '../objects/IngredientSprouts';
 import { drawGround, floorOrigin } from '../objects/IsoGround';
 import { drawRoom, type RoomLabels } from '../objects/IsoRoom';
 import { addDisplay, addMixer, addPlant, addShelf, addTree } from '../objects/Props';
@@ -58,7 +58,8 @@ export interface OfficeSceneDeps {
 export class OfficeScene extends Phaser.Scene {
   private readonly stations: Workstation[] = [];
   private floating: FloatingTexts | null = null;
-  private lastPick: ScreenPoint = { x: 0, y: 0 };
+  /** Sprout tapped this instant, waiting for the controller to accept or refuse it. */
+  private pending: LiveSprout | null = null;
   private press: ScreenPoint = { x: 0, y: 0 };
   private pressView: Phaser.GameObjects.Graphics | null = null;
   private nextWorker = 0;
@@ -87,7 +88,12 @@ export class OfficeScene extends Phaser.Scene {
         this.onEarned(amount);
       }),
       bus.on(GameEvent.Gathered, ({ kind, accepted }) => {
-        floating.show(this.lastPick.x, this.lastPick.y - 12, texts.gathered(kind, accepted));
+        const sprout = this.pending;
+        if (!sprout) return;
+        if (accepted) sprouts.remove(sprout);
+        else sprouts.refuse(sprout);
+        const at = IngredientSprouts.labelPoint(sprout);
+        floating.show(at.x, at.y - 12, texts.gathered(kind, accepted));
       }),
       bus.on(GameEvent.Pressed, (result) => {
         this.onPressed(texts.pressed(result));
@@ -137,12 +143,14 @@ export class OfficeScene extends Phaser.Scene {
     camera.centerOn(focus.x, focus.y + TILE_H);
   }
 
-  /** A tap picks up the sprout under the finger, or opens the press menu when on the machine. */
+  /** A tap asks to pick up the sprout under the finger, or opens the press menu when on the machine. */
   private onTap(sprouts: IngredientSprouts, x: number, y: number): void {
-    const picked = sprouts.pick(x, y);
-    if (picked) {
-      this.lastPick = picked.at;
-      this.deps.bus.emit(GameEvent.GatherRequested, picked.kind);
+    const sprout = sprouts.find(x, y);
+    if (sprout) {
+      // The controller answers synchronously with Gathered, which removes or wiggles the sprout.
+      this.pending = sprout;
+      this.deps.bus.emit(GameEvent.GatherRequested, sprout.kind);
+      this.pending = null;
       return;
     }
     if (Math.hypot(this.press.x - x, this.press.y - 15 - y) <= PRESS_TAP_RADIUS) {

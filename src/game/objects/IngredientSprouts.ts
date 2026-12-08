@@ -9,7 +9,7 @@ const PICK_RADIUS = 28;
 /** Sprouts are drawn this far above their floor point; taps are measured to that centre. */
 const CENTRE_LIFT = 14;
 
-interface LiveSprout {
+export interface LiveSprout {
   kind: IngredientKind;
   spot: number;
   at: ScreenPoint;
@@ -48,8 +48,8 @@ export class IngredientSprouts {
     this.live.length = 0;
   }
 
-  /** Removes and returns the sprout under a tap, or null if the tap missed them all. */
-  pick(x: number, y: number): { kind: IngredientKind; at: ScreenPoint } | null {
+  /** The sprout under a tap (nearest within reach), or null if the tap missed them all. */
+  find(x: number, y: number): LiveSprout | null {
     let best: LiveSprout | null = null;
     let bestDistance = PICK_RADIUS;
     for (const sprout of this.live) {
@@ -59,10 +59,25 @@ export class IngredientSprouts {
         bestDistance = d;
       }
     }
-    if (best === null) return null;
-    this.live.splice(this.live.indexOf(best), 1);
-    this.pop(best.view);
-    return { kind: best.kind, at: { x: best.at.x, y: best.at.y - CENTRE_LIFT } };
+    return best;
+  }
+
+  /** Picks the sprout up: it pops and frees its spot. */
+  remove(sprout: LiveSprout): void {
+    const index = this.live.indexOf(sprout);
+    if (index < 0) return;
+    this.live.splice(index, 1);
+    this.pop(sprout.view);
+  }
+
+  /** A refused pick (bag full): the sprout wiggles and stays. */
+  refuse(sprout: LiveSprout): void {
+    this.scene.tweens.add({ targets: sprout.view, angle: 12, duration: 60, yoyo: true, repeat: 2 });
+  }
+
+  /** Screen point above the sprout, for floating labels. */
+  static labelPoint(sprout: LiveSprout): ScreenPoint {
+    return { x: sprout.at.x, y: sprout.at.y - CENTRE_LIFT };
   }
 
   private spawn(): void {

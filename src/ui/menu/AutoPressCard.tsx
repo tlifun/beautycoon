@@ -1,5 +1,5 @@
 import type { GameController } from '../../app/GameController';
-import { autoPressCost } from '../../core/chapter';
+import { autoPressCost, autoPressUnlocked } from '../../core/chapter';
 import type { GameState } from '../../core/state';
 import type { Balance } from '../../data/balanceSchema';
 import { t } from '../../i18n';
@@ -16,6 +16,7 @@ interface AutoPressCardProps {
 export function AutoPressCard({ balance, state, controller }: AutoPressCardProps) {
   const cost = autoPressCost(balance);
   const owned = state.autoPressOwned;
+  const unlocked = autoPressUnlocked(balance, state);
   return (
     <div class="actions auto-press-card">
       <ActionButton
@@ -23,10 +24,12 @@ export function AutoPressCard({ balance, state, controller }: AutoPressCardProps
         description={
           owned
             ? t('chapter.owned')
-            : t('chapter.auto_press_desc', { seconds: balance.autoPress.intervalSeconds })
+            : !unlocked
+              ? t('chapter.locked')
+              : t('chapter.auto_press_desc', { seconds: balance.autoPress.intervalSeconds })
         }
         cost={owned ? null : money(cost)}
-        enabled={!owned && state.gold.gte(cost)}
+        enabled={unlocked && state.gold.gte(cost)}
         onPress={() => {
           controller.buyAutoPress();
         }}

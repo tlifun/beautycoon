@@ -88,7 +88,8 @@
     "grade_miss": "Low quality… value ×{{mult}}",
     "made": "+{{count}}",
     "auto_made": "Auto press +{{count}}",
-    "auto_on": "The auto press is running"
+    "auto_on": "The auto press is running",
+    "failed": "Not enough ingredients"
   },
   "chapter": {
     "title": "Chapter 1",
@@ -101,6 +102,7 @@
     "owned": "Owned",
     "clear_title": "Chapter 1 complete!",
     "clear_body": "The auto press has arrived. Just gather ingredients and it makes products for you.",
-    "clear_ok": "Great"
+    "clear_ok": "Great",
+    "locked": "Finish the earlier chapter goals to unlock"
   }
 }

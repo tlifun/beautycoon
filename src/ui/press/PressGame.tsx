@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Grade } from '../../core/press';
-import { gradeMultiplier, needlePosition } from '../../core/press';
+import { needlePosition } from '../../core/press';
 import type { Balance, Recipe } from '../../data/balanceSchema';
 import { t } from '../../i18n';
 import { percent } from '../formatters';
+import { PressOutcome } from './PressOutcome';
 
 interface PressGameProps {
   balance: Balance;
@@ -13,11 +14,6 @@ interface PressGameProps {
   onPress: (position: number) => Grade | null;
   onAgain: () => void;
   onBack: () => void;
-}
-
-function gradeText(balance: Balance, grade: Grade): string {
-  const mult = gradeMultiplier(balance, grade);
-  return t(`press.grade_${grade}`, { mult });
 }
 
 /** Zone [start, width] in % of the gauge for a half-width around the centre. */
@@ -35,9 +31,12 @@ export function PressGame({
   onBack,
 }: PressGameProps) {
   const [position, setPosition] = useState(0);
-  const [grade, setGrade] = useState<Grade | null>(null);
+  /** 'failed' when the ingredients were gone by the time the player pressed (e.g. auto press took them). */
+  const [grade, setGrade] = useState<Grade | 'failed' | null>(null);
   const started = useRef(performance.now());
   const latest = useRef(0);
+  /** Locks at the first touch so two quick touches can't press two batches. */
+  const pressed = useRef(false);
 
   useEffect(() => {
     if (grade !== null) return;
@@ -52,10 +51,10 @@ export function PressGame({
   }, [balance, grade]);
 
   const stop = () => {
-    if (grade !== null) return;
+    if (pressed.current) return;
+    pressed.current = true;
     const result = onPress(latest.current);
-    if (result === null) onBack();
-    else setGrade(result);
+    setGrade(result ?? 'failed');
   };
 
   return (
@@ -72,18 +71,13 @@ export function PressGame({
           {t('press.push')}
         </button>
       ) : (
-        <div class="press-result">
-          <strong class={`grade grade-${grade}`}>{gradeText(balance, grade)}</strong>
-          <span>{t('press.made', { count: balance.press.unitsPerBatch })}</span>
-          <div class="press-buttons">
-            <button type="button" class="secondary" onClick={onBack}>
-              {t('press.back')}
-            </button>
-            <button type="button" class="primary" disabled={!canRepeat} onClick={onAgain}>
-              {t('press.again')}
-            </button>
-          </div>
-        </div>
+        <PressOutcome
+          balance={balance}
+          grade={grade}
+          canRepeat={canRepeat}
+          onAgain={onAgain}
+          onBack={onBack}
+        />
       )}
     </div>
   );

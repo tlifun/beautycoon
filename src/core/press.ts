@@ -68,7 +68,7 @@ function bestAffordable(balance: Balance, state: GameState): Recipe | null {
 
 /**
  * Runs the automatic press for `seconds`: one normal-grade batch per interval while ingredients last.
- * Progress waits at a full interval when nothing can be pressed, so a refill presses right away.
+ * When nothing can be pressed the wait starts over, so a refill leaves a full interval for a hand press first.
  */
 export function autoPressTick(balance: Balance, state: GameState, seconds: number): GameState {
   if (!state.autoPressOwned || !(seconds > 0)) return state;
@@ -76,9 +76,9 @@ export function autoPressTick(balance: Balance, state: GameState, seconds: numbe
   let next: GameState = { ...state, autoPressProgress: state.autoPressProgress + seconds };
   while (next.autoPressProgress >= interval) {
     const recipe = bestAffordable(balance, next);
-    if (recipe === null) return { ...next, autoPressProgress: interval };
+    if (recipe === null) return { ...next, autoPressProgress: 0 };
     const pressed = pressBatch(balance, next, recipe, Grade.Good);
-    if (pressed === null) return { ...next, autoPressProgress: interval };
+    if (pressed === null) return { ...next, autoPressProgress: 0 };
     next = { ...pressed, autoPressProgress: pressed.autoPressProgress - interval };
   }
   return next;
