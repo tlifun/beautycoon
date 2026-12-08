@@ -2,15 +2,12 @@ import Decimal from 'break_eternity.js';
 import type { Balance } from '../data/balanceSchema';
 import { addEarnings, type GameState } from './state';
 
-/** Sale price of one unit at the given price level (level 1 = base price). */
-export function unitPrice(balance: Balance, priceLevel: number): number {
-  const { baseUnitPrice } = balance.product;
-  return (
-    baseUnitPrice * (1 + (priceLevel - balance.price.minLevel) * balance.price.priceStepPerLevel)
-  );
+/** Price multiplier at the given price level (level 1 = ×1). */
+export function priceFactor(balance: Balance, priceLevel: number): number {
+  return 1 + (priceLevel - balance.price.minLevel) * balance.price.priceStepPerLevel;
 }
 
-/** Share of produced units that actually sell (0..1). Higher price lowers it, marketing raises it. */
+/** Share of customers who buy (0..1). Higher price lowers it, marketing raises it. */
 export function soldFraction(balance: Balance, priceLevel: number, marketingLevel: number): number {
   const { minLevel, demandDropPerLevel, minDemand } = balance.price;
   const base = Math.max(minDemand, 1 - (priceLevel - minLevel) * demandDropPerLevel);
@@ -18,39 +15,65 @@ export function soldFraction(balance: Balance, priceLevel: number, marketingLeve
   return Math.min(1, boosted);
 }
 
-/** Units produced per second by all workers. */
-export function unitsPerSecond(balance: Balance, state: GameState): number {
-  const perWorker = balance.product.unitsPerWorkerPerSecond;
+/** Units the staff can sell per second if stock never runs out. Equipment speeds up the counter. */
+export function sellRate(balance: Balance, state: GameState): number {
+  const perWorker = balance.product.unitsSoldPerWorkerPerSecond;
   const equipment = 1 + state.equipmentLevel * balance.upgrades.equipment.bonusPerLevel;
-  return state.workers * perWorker * equipment;
-}
-
-/** Gold earned per sold-or-not produced unit, folding in demand. */
-function goldPerUnit(balance: Balance, state: GameState): number {
   return (
-    unitPrice(balance, state.priceLevel) *
+    state.workers *
+    perWorker *
+    equipment *
     soldFraction(balance, state.priceLevel, state.marketingLevel)
   );
 }
 
-/** Gold earned per second while the player is online. */
+/** Average price-level-1 value of one unit in stock (0 when empty). */
+export function averageUnitValue(state: GameState): Decimal {
+  return state.stockUnits > 0 ? state.stockValue.div(state.stockUnits) : new Decimal(0);
+}
+
+/** Gold per second right now; zero when the stockroom is empty. */
 export function incomePerSecond(balance: Balance, state: GameState): Decimal {
-  return new Decimal(unitsPerSecond(balance, state) * goldPerUnit(balance, state));
+  return averageUnitValue(state).mul(
+    sellRate(balance, state) * priceFactor(balance, state.priceLevel),
+  );
 }
 
-/** Advances the simulation by `seconds` of online time. Negative or zero time does nothing. */
+export interface SaleResult {
+  state: GameState;
+  gold: Decimal;
+  unitsSold: number;
+}
+
+/**
+ * Sells from stock for `seconds` at `efficiency` (1 online, less offline). Never sells more than is
+ * in stock, so long gaps are a single closed-form step rather than a per-second simulation.
+ */
+export function sell(
+  balance: Balance,
+  state: GameState,
+  seconds: number,
+  efficiency = 1,
+): SaleResult {
+  const none = { state, gold: new Decimal(0), unitsSold: 0 };
+  if (!(seconds > 0) || state.stockUnits <= 0) return none;
+  const wanted = sellRate(balance, state) * seconds * efficiency;
+  const unitsSold = Math.min(state.stockUnits, wanted);
+  if (!(unitsSold > 0)) return none;
+  const value = averageUnitValue(state).mul(unitsSold);
+  const gold = value.mul(priceFactor(balance, state.priceLevel));
+  const stockUnits = state.stockUnits - unitsSold;
+  const sold: GameState = {
+    ...state,
+    stockUnits,
+    stockValue: stockUnits > 0 ? Decimal.max(0, state.stockValue.sub(value)) : new Decimal(0),
+  };
+  return { state: addEarnings(sold, gold), gold, unitsSold };
+}
+
+/** Advances online selling by `seconds`. Negative or zero time does nothing. */
 export function tick(balance: Balance, state: GameState, seconds: number): GameState {
-  if (!(seconds > 0)) return state;
-  return addEarnings(state, incomePerSecond(balance, state).mul(seconds));
-}
-
-/** Gold earned by one tap from the CEO. */
-export function tapEarnings(balance: Balance, state: GameState): Decimal {
-  return new Decimal(balance.product.unitsPerTap * goldPerUnit(balance, state));
-}
-
-export function tap(balance: Balance, state: GameState): GameState {
-  return addEarnings(state, tapEarnings(balance, state));
+  return sell(balance, state, seconds).state;
 }
 
 /** Progress toward the next space (0..1), based on lifetime earnings. */

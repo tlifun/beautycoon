@@ -8,18 +8,18 @@
     "settings": "설정"
   },
   "office": {
-    "tap_hint": "화면을 톡 누르면 대표가 직접 만들어요 · 끌어서 둘러보기"
+    "tap_hint": "꽃·알로에·약초를 톡 눌러 모으고, 압축기를 눌러 만들어요"
   },
   "actions": {
     "hire": "직원 채용",
     "hire_desc": "직원 {{count}}/{{max}}명",
     "hire_full": "방이 가득 찼어요",
     "equipment": "설비 개선",
-    "equipment_desc": "Lv.{{level}} · 생산 +{{bonus}}%",
+    "equipment_desc": "Lv.{{level}} · 판매 속도 +{{bonus}}%",
     "marketing": "전단 홍보",
     "marketing_desc": "Lv.{{level}} · 판매율 +{{bonus}}%",
     "price_title": "가격 Lv.{{level}}",
-    "price_desc": "판매가 {{price}} · 판매율 {{sold}}%",
+    "price_desc": "값 ×{{factor}} · 판매율 {{sold}}%",
     "price_down": "가격 내리기",
     "price_up": "가격 올리기"
   },
@@ -48,7 +48,8 @@
     "phone": "폰",
     "map": "지도",
     "shop_title": "공방 운영",
-    "close": "닫기"
+    "close": "닫기",
+    "press": "압축기"
   },
   "common": {
     "coming_soon": "곧 열려요! 조금만 기다려 주세요"
@@ -59,5 +60,47 @@
     "store": "매장",
     "open_tag": "{{number}} {{name}}",
     "locked_tag": "{{name}} · 곧 열려요"
+  },
+  "ingredient": {
+    "petal": "꽃잎",
+    "aloe": "알로에",
+    "herb": "약초",
+    "gained": "{{name}} +1",
+    "bag_full": "가방이 가득 찼어요"
+  },
+  "recipe": {
+    "rose_cream": "장미 크림",
+    "aloe_gel": "알로에 젤"
+  },
+  "press": {
+    "title": "압축기",
+    "bag": "가방",
+    "stock": "창고 {{count}}개",
+    "make": "만들기",
+    "need": "필요",
+    "units": "{{count}}개 생산 · 개당 {{value}}",
+    "how": "바늘이 가운데 분홍 칸에 올 때 누르세요!",
+    "push": "꾹 누르기!",
+    "again": "한 번 더",
+    "back": "레시피로",
+    "grade_perfect": "최상급! 값 ×{{mult}}",
+    "grade_good": "보통 품질",
+    "grade_miss": "하급… 값 ×{{mult}}",
+    "made": "+{{count}}개",
+    "auto_made": "자동 압축 +{{count}}개",
+    "auto_on": "자동 압축기가 돌아가는 중"
+  },
+  "chapter": {
+    "title": "챕터 1",
+    "gather": "원료 {{count}}/{{goal}}개 모으기",
+    "press": "압축기를 눌러 첫 화장품 만들기",
+    "auto_press": "자동 압축기 사기 {{percent}}%",
+    "done": "챕터 1 완료!",
+    "auto_press_name": "자동 압축기",
+    "auto_press_desc": "원료를 넣어 두면 {{seconds}}초마다 알아서 만들어요",
+    "owned": "보유 중",
+    "clear_title": "챕터 1 완료!",
+    "clear_body": "자동 압축기가 들어왔어요. 이제 원료만 모아 두면 기계가 알아서 화장품을 만들어요.",
+    "clear_ok": "좋아요"
   }
 }

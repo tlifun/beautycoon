@@ -1,23 +1,15 @@
-import { useEffect, useState } from 'preact/hooks';
 import type { GameController } from '../app/GameController';
-import { stageProgress } from '../core/economy';
 import type { Balance } from '../data/balanceSchema';
 import { t } from '../i18n';
 import type { EventBus } from '../shared/EventBus';
-import { GameEvent } from '../shared/keys';
-import { SideButtons } from './hud/SideButtons';
-import { TopBar } from './hud/TopBar';
-import { BottomBar } from './menu/BottomBar';
+import { MainHud } from './hud/MainHud';
 import { ShopSheet } from './menu/ShopSheet';
+import { ChapterPopup } from './popups/ChapterPopup';
 import { OfflinePopup } from './popups/OfflinePopup';
+import { PressSheet } from './press/PressSheet';
 import { Toast } from './toast/Toast';
-import { useToast } from './toast/useToast';
 import { useGameState } from './useGameState';
-
-/** Stage 1 is the only space so far; later stages come with the factory update. */
-const CURRENT_STAGE = 1;
-/** Gems (paid currency) arrive with in-app purchases; shown as 0 until then. */
-const GEMS_PLACEHOLDER = 0;
+import { useOverlays } from './useOverlays';
 
 interface AppProps {
   balance: Balance;
@@ -27,40 +19,40 @@ interface AppProps {
 
 export function App({ balance, controller, bus }: AppProps) {
   const state = useGameState(controller, bus);
-  const [offline, setOffline] = useState(controller.offlineReward);
-  const [shopOpen, setShopOpen] = useState(false);
-  const [toast, showToast] = useToast();
-  useEffect(() => bus.on(GameEvent.OfflineReady, setOffline), [bus]);
+  const { offline, setOffline, sheet, setSheet, chapterClear, setChapterClear, toast, showToast } =
+    useOverlays(bus, controller.offlineReward);
   const soon = () => {
     showToast(t('common.coming_soon'));
+  };
+  const close = () => {
+    setSheet(null);
   };
 
   return (
     <div class="ui">
-      <TopBar
-        stage={CURRENT_STAGE}
-        gold={state.gold}
-        gems={GEMS_PLACEHOLDER}
+      <MainHud
+        balance={balance}
+        state={state}
         income={controller.incomePerSecond()}
-        progress={stageProgress(balance, state)}
-        onSoon={soon}
-      />
-      <SideButtons onSoon={soon} />
-      <div class="tap-hint">{t('office.tap_hint')}</div>
-      <BottomBar
         onShop={() => {
-          setShopOpen(true);
+          setSheet('shop');
+        }}
+        onPress={() => {
+          setSheet('press');
         }}
         onSoon={soon}
       />
       {toast !== null && <Toast message={toast} />}
-      {shopOpen && (
-        <ShopSheet
-          balance={balance}
-          state={state}
-          controller={controller}
+      {sheet === 'shop' && (
+        <ShopSheet balance={balance} state={state} controller={controller} onClose={close} />
+      )}
+      {sheet === 'press' && (
+        <PressSheet balance={balance} state={state} controller={controller} onClose={close} />
+      )}
+      {chapterClear && (
+        <ChapterPopup
           onClose={() => {
-            setShopOpen(false);
+            setChapterClear(false);
           }}
         />
       )}

@@ -1,5 +1,5 @@
 import type { GameController } from '../../app/GameController';
-import { soldFraction, unitPrice } from '../../core/economy';
+import { priceFactor, soldFraction } from '../../core/economy';
 import type { GameState } from '../../core/state';
 import { UpgradeKind, hireCost, upgradeCost } from '../../core/upgrades';
 import type { Balance } from '../../data/balanceSchema';
@@ -26,7 +26,7 @@ export function ActionPanel({ balance, state, controller }: ActionPanelProps) {
         level={state.priceLevel}
         minLevel={balance.price.minLevel}
         maxLevel={balance.price.maxLevel}
-        price={money(unitPrice(balance, state.priceLevel))}
+        factor={priceFactor(balance, state.priceLevel).toFixed(2)}
         soldPercent={percent(soldFraction(balance, state.priceLevel, state.marketingLevel))}
         onChange={(delta) => {
           controller.changePrice(delta);

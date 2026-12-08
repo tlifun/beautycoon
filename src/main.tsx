@@ -7,11 +7,13 @@ import { initI18n, t } from './i18n';
 import { browserStore } from './services/save/browserStore';
 import { EventBus } from './shared/EventBus';
 import { App } from './ui/App';
+import type { SceneTexts } from './game/scenes/OfficeScene';
 import { money } from './ui/formatters';
 import './ui/base.css';
 import './ui/controls.css';
 import './ui/hud.css';
 import './ui/menu.css';
+import './ui/press.css';
 
 /** Name tag for a map room, e.g. "101 공방" or "공장 · 곧 열려요". */
 function roomLabel(room: RoomSpec): string {
@@ -20,6 +22,16 @@ function roomLabel(room: RoomSpec): string {
     ? t('rooms.open_tag', { number: room.number, name })
     : t('rooms.locked_tag', { name });
 }
+
+/** Floating labels on the map, e.g. "꽃잎 +1" or "+3". */
+const sceneTexts: SceneTexts = {
+  gathered: (kind, accepted) =>
+    accepted ? t('ingredient.gained', { name: t(`ingredient.${kind}`) }) : t('ingredient.bag_full'),
+  pressed: (result) =>
+    t(result.auto ? 'press.auto_made' : 'press.made', {
+      count: defaultBalance.press.unitsPerBatch,
+    }),
+};
 
 function boot(): void {
   const root = document.getElementById('root');
@@ -38,6 +50,8 @@ function boot(): void {
 
   createGame(gameHost, {
     bus,
+    balance: defaultBalance,
+    texts: sceneTexts,
     initial: controller.current,
     formatMoney: money,
     labels: roomLabel,

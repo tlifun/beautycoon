@@ -57,8 +57,21 @@ export const DESK_SLOTS: readonly { col: number; row: number }[] = [
 export const WORKSHOP_PROPS = {
   plant: { col: 2, row: 6 },
   shelf: { col: 4.7, row: 1.6 },
+  /** The hand press (drawn as the mixing vat). Tapping it opens the press menu. */
   mixer: { col: 5, row: 5 },
 } as const;
+
+/** Floor spots inside the workshop (and its doorway) where ingredient sprouts can pop up. */
+export const SPROUT_SPOTS: readonly { col: number; row: number }[] = [
+  { col: 2.2, row: 2.3 },
+  { col: 6, row: 2.4 },
+  { col: 2.2, row: 4 },
+  { col: 4, row: 4.1 },
+  { col: 6, row: 4 },
+  { col: 4.1, row: 6.1 },
+  { col: 6.1, row: 6.2 },
+  { col: 7.1, row: 5 },
+];
 
 /** Trees on the grass in front of the building (never behind a wall, so no depth clashes). */
 export const TREES: readonly { col: number; row: number }[] = [
