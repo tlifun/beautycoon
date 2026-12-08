@@ -4,7 +4,8 @@ interface PriceControlProps {
   level: number;
   minLevel: number;
   maxLevel: number;
-  price: string;
+  /** Price multiplier, already formatted (e.g. "1.50"). */
+  factor: string;
   soldPercent: string;
   onChange: (delta: number) => void;
 }
@@ -13,7 +14,7 @@ export function PriceControl({
   level,
   minLevel,
   maxLevel,
-  price,
+  factor,
   soldPercent,
   onChange,
 }: PriceControlProps) {
@@ -37,7 +38,7 @@ export function PriceControl({
             <i key={i} class={i < level ? 'on' : ''} />
           ))}
         </span>
-        <span class="action-desc">{t('actions.price_desc', { price, sold: soldPercent })}</span>
+        <span class="action-desc">{t('actions.price_desc', { factor, sold: soldPercent })}</span>
       </div>
       <button
         type="button"

@@ -1,0 +1,202 @@
+/* Chapter 1: ingredient bag, press menu and timing mini-game. */
+.hud-bag {
+  position: absolute;
+  right: 10px;
+  top: calc(env(safe-area-inset-top) + 142px);
+}
+
+.bag-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.bag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--hud);
+  border: 2px solid var(--hud-line);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sheet .bag-row {
+  justify-content: flex-start;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.goal-step {
+  flex: none;
+  min-width: 30px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 20px;
+  text-align: center;
+}
+
+.recipe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.recipe-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.recipe-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.need {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.need.ok {
+  color: var(--mint);
+}
+
+.recipe-make {
+  flex: none;
+  min-width: 76px;
+  padding: 0 14px;
+}
+
+.primary:disabled {
+  background: var(--disabled);
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.auto-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.press-game {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+  text-align: center;
+}
+
+.press-game p {
+  margin: 0;
+}
+
+.gauge {
+  position: relative;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--disabled);
+  overflow: hidden;
+}
+
+.gauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.gauge-zone.good {
+  background: var(--gem-light);
+}
+
+.gauge-zone.perfect {
+  background: var(--accent);
+}
+
+.gauge-needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px white;
+}
+
+.press-push {
+  min-height: 64px;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.press-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grade {
+  font-size: 20px;
+}
+
+.grade-perfect {
+  color: var(--accent-dark);
+}
+
+.grade-good {
+  color: var(--mint);
+}
+
+.grade-miss {
+  color: var(--ink-soft);
+}
+
+.press-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.press-buttons button {
+  flex: 1;
+}
+
+.chapter-art {
+  font-size: 40px;
+}
+
+.auto-press-card .action {
+  border-color: var(--gold-dark);
+}
+
+.actions.auto-press-card {
+  grid-template-columns: 1fr;
+}

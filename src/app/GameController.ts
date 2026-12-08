@@ -1,7 +1,10 @@
 import type Decimal from 'break_eternity.js';
-import { incomePerSecond, tap, tapEarnings, tick } from '../core/economy';
-import { offlineEarnings, shouldReportOffline, type OfflineResult } from '../core/offline';
-import { addEarnings, clampToBalance, createInitialState, type GameState } from '../core/state';
+import { buyAutoPress } from '../core/chapter';
+import { incomePerSecond, sell } from '../core/economy';
+import { gather, type IngredientKind } from '../core/ingredients';
+import { applyOffline, shouldReportOffline, type OfflineResult } from '../core/offline';
+import { Grade, autoPressTick, findRecipe, gradeAt, pressBatch } from '../core/press';
+import { clampToBalance, createInitialState, type GameState } from '../core/state';
 import { buyUpgrade, changePriceLevel, hireWorker, type UpgradeKind } from '../core/upgrades';
 import type { Balance } from '../data/balanceSchema';
 import { loadGame, saveGame, type KeyValueStore } from '../services/save/localSave';
@@ -50,8 +53,8 @@ export class GameController {
   }
 
   start(): void {
-    this.unsubscribe ??= this.deps.bus.on(GameEvent.TapRequested, () => {
-      this.tap();
+    this.unsubscribe ??= this.deps.bus.on(GameEvent.GatherRequested, (kind) => {
+      this.gather(kind);
     });
     this.startTimers();
     this.publish();
@@ -89,11 +92,34 @@ export class GameController {
     this.pendingOffline = null;
   }
 
-  tap(): void {
-    const earned = tapEarnings(this.deps.balance, this.state);
-    this.state = tap(this.deps.balance, this.state);
-    this.deps.bus.emit(GameEvent.Tapped, earned);
+  /** Picks up one tapped ingredient. Not saved right away: the autosave covers rapid tapping. */
+  gather(kind: IngredientKind): void {
+    const next = gather(this.deps.balance, this.state, kind);
+    this.deps.bus.emit(GameEvent.Gathered, { kind, accepted: next !== null });
+    if (next === null) return;
+    this.state = next;
     this.publish();
+  }
+
+  /** Hand press: grades where the player stopped the needle. Returns the grade, or null if unaffordable. */
+  press(recipeId: string, needle: number): Grade | null {
+    const { balance, bus } = this.deps;
+    const recipe = findRecipe(balance, recipeId);
+    if (recipe === null) return null;
+    const grade = gradeAt(balance, needle);
+    const next = pressBatch(balance, this.state, recipe, grade);
+    if (next === null) return null;
+    this.apply(next);
+    bus.emit(GameEvent.Pressed, { recipeId, grade, auto: false });
+    return grade;
+  }
+
+  /** Buying the automatic press finishes chapter 1. */
+  buyAutoPress(): void {
+    const next = buyAutoPress(this.deps.balance, this.state);
+    if (next === null) return;
+    this.apply(next);
+    this.deps.bus.emit(GameEvent.ChapterCompleted, undefined);
   }
 
   hire(): void {
@@ -109,8 +135,8 @@ export class GameController {
   }
 
   private creditOffline(now: number): void {
-    const offline = offlineEarnings(this.deps.balance, this.state, now);
-    this.state = addEarnings(this.state, offline.gold);
+    const { state, result: offline } = applyOffline(this.deps.balance, this.state, now);
+    this.state = state;
     if (!shouldReportOffline(this.deps.balance, offline)) return;
     this.pendingOffline = offline;
     this.deps.bus.emit(GameEvent.OfflineReady, offline);
@@ -143,9 +169,14 @@ export class GameController {
 
   private onTick(): void {
     const { balance, bus } = this.deps;
-    const earned = incomePerSecond(balance, this.state).mul(balance.tickSeconds);
-    this.state = tick(balance, this.state, balance.tickSeconds);
-    if (earned.gt(0)) bus.emit(GameEvent.Earned, earned);
+    const pressedBefore = this.state.totalPressed;
+    const pressed = autoPressTick(balance, this.state, balance.tickSeconds);
+    const sale = sell(balance, pressed, balance.tickSeconds);
+    this.state = sale.state;
+    if (pressed.totalPressed > pressedBefore) {
+      bus.emit(GameEvent.Pressed, { recipeId: null, grade: Grade.Good, auto: true });
+    }
+    if (sale.gold.gt(0)) bus.emit(GameEvent.Earned, sale.gold);
     this.publish();
   }
 

@@ -3,7 +3,7 @@
   "tickSeconds": 1,
   "autosaveSeconds": 10,
   "offline": { "maxHours": 8, "efficiency": 0.5, "minSecondsToReport": 60 },
-  "product": { "baseUnitPrice": 2, "unitsPerWorkerPerSecond": 0.5, "unitsPerTap": 1 },
+  "product": { "unitsSoldPerWorkerPerSecond": 0.5 },
   "price": {
     "minLevel": 1,
     "maxLevel": 10,
@@ -17,5 +17,25 @@
     "equipment": { "baseCost": 15, "costGrowth": 1.15, "bonusPerLevel": 0.1 },
     "marketing": { "baseCost": 40, "costGrowth": 1.2, "bonusPerLevel": 0.08 }
   },
+  "gather": {
+    "perTap": 1,
+    "maxNodes": 5,
+    "respawnSeconds": 2.5,
+    "carryCap": 99,
+    "weights": { "petal": 0.45, "aloe": 0.35, "herb": 0.2 }
+  },
+  "recipes": [
+    { "id": "rose_cream", "inputs": { "petal": 3 }, "unitValue": 12 },
+    { "id": "aloe_gel", "inputs": { "aloe": 2, "herb": 1 }, "unitValue": 15 }
+  ],
+  "press": {
+    "unitsPerBatch": 3,
+    "needlePeriodSeconds": 1.6,
+    "perfect": { "halfWidth": 0.07, "multiplier": 1.5 },
+    "good": { "halfWidth": 0.22, "multiplier": 1 },
+    "missMultiplier": 0.5
+  },
+  "autoPress": { "cost": 3000, "intervalSeconds": 5 },
+  "chapter": { "gatherGoal": 10 },
   "stageGoal": { "totalEarned": 20000 }
 }

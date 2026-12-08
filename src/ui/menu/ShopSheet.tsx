@@ -3,6 +3,7 @@ import type { GameState } from '../../core/state';
 import type { Balance } from '../../data/balanceSchema';
 import { t } from '../../i18n';
 import { ActionPanel } from '../actions/ActionPanel';
+import { AutoPressCard } from './AutoPressCard';
 
 interface ShopSheetProps {
   balance: Balance;
@@ -11,7 +12,7 @@ interface ShopSheetProps {
   onClose: () => void;
 }
 
-/** Bottom sheet with hiring, upgrades and pricing. Tapping outside closes it. */
+/** Bottom sheet with the automatic press, hiring, upgrades and pricing. Tapping outside closes it. */
 export function ShopSheet({ balance, state, controller, onClose }: ShopSheetProps) {
   return (
     <div class="sheet-backdrop" onClick={onClose}>
@@ -30,6 +31,7 @@ export function ShopSheet({ balance, state, controller, onClose }: ShopSheetProp
             ✕
           </button>
         </header>
+        <AutoPressCard balance={balance} state={state} controller={controller} />
         <ActionPanel balance={balance} state={state} controller={controller} />
       </section>
     </div>

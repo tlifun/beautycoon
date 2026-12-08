@@ -1,4 +1,6 @@
 import type Decimal from 'break_eternity.js';
+import type { ChapterProgress } from '../../core/chapter';
+import type { Balance } from '../../data/balanceSchema';
 import { t } from '../../i18n';
 import { money } from '../formatters';
 import { GoalBar } from './GoalBar';
@@ -8,12 +10,15 @@ interface TopBarProps {
   gold: Decimal;
   gems: number;
   income: Decimal;
-  progress: number;
+  balance: Balance;
+  chapter: ChapterProgress;
+  gathered: number;
   onSoon: () => void;
 }
 
-/** Top HUD: company stage badge, gold and gem wallets, income per second and the next-space goal. */
-export function TopBar({ stage, gold, gems, income, progress, onSoon }: TopBarProps) {
+/** Top HUD: company stage badge, gold and gem wallets, income per second and the chapter goal. */
+export function TopBar(props: TopBarProps) {
+  const { stage, gold, gems, income, onSoon } = props;
   return (
     <header class="topbar">
       <div class="topbar-row">
@@ -41,7 +46,7 @@ export function TopBar({ stage, gold, gems, income, progress, onSoon }: TopBarPr
           ⚙️
         </button>
       </div>
-      <GoalBar progress={progress} />
+      <GoalBar balance={props.balance} chapter={props.chapter} gathered={props.gathered} />
     </header>
   );
 }

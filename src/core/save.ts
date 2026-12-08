@@ -1,29 +1,8 @@
 import Decimal from 'break_eternity.js';
-import { z } from 'zod';
+import { SaveV1Schema, SaveV2Schema, type SaveData, type SaveV1 } from './saveSchema';
 import type { GameState } from './state';
 
-export const SAVE_SCHEMA_VERSION = 1;
-
-/** Decimal values are stored as strings so huge numbers survive JSON. */
-const DecimalString = z
-  .string()
-  .regex(/^[\d.]*e?[\d.e+-]*$/i)
-  .refine((s) => /\d/.test(s) && !new Decimal(s).isNan(), 'not a number')
-  .refine((s) => new Decimal(s).gte(0), 'negative');
-const Level = z.number().int().nonnegative();
-
-export const SaveV1Schema = z.object({
-  schemaVersion: z.literal(1),
-  gold: DecimalString,
-  totalEarned: DecimalString,
-  workers: Level,
-  equipmentLevel: Level,
-  marketingLevel: Level,
-  priceLevel: z.number().int().positive(),
-  lastSavedAt: z.number().nonnegative(),
-});
-
-export type SaveData = z.infer<typeof SaveV1Schema>;
+export const SAVE_SCHEMA_VERSION = 2;
 
 export function toSave(state: GameState, now: number): SaveData {
   return {
@@ -34,6 +13,13 @@ export function toSave(state: GameState, now: number): SaveData {
     equipmentLevel: state.equipmentLevel,
     marketingLevel: state.marketingLevel,
     priceLevel: state.priceLevel,
+    ingredients: { ...state.ingredients },
+    stockUnits: state.stockUnits,
+    stockValue: state.stockValue.toString(),
+    totalGathered: state.totalGathered,
+    totalPressed: state.totalPressed,
+    autoPressOwned: state.autoPressOwned,
+    autoPressProgress: state.autoPressProgress,
     lastSavedAt: now,
   };
 }
@@ -46,18 +32,39 @@ export function fromSave(save: SaveData): GameState {
     equipmentLevel: save.equipmentLevel,
     marketingLevel: save.marketingLevel,
     priceLevel: save.priceLevel,
+    ingredients: { ...save.ingredients },
+    stockUnits: save.stockUnits,
+    stockValue: new Decimal(save.stockValue),
+    totalGathered: save.totalGathered,
+    totalPressed: save.totalPressed,
+    autoPressOwned: save.autoPressOwned,
+    autoPressProgress: save.autoPressProgress,
     lastSavedAt: save.lastSavedAt,
+  };
+}
+
+/** v1 → v2: keeps money and upgrades; the new chapter starts with an empty bag and stockroom. */
+export function migrateV1(save: SaveV1): SaveData {
+  return {
+    ...save,
+    schemaVersion: 2,
+    ingredients: { petal: 0, aloe: 0, herb: 0 },
+    stockUnits: 0,
+    stockValue: '0',
+    totalGathered: 0,
+    totalPressed: 0,
+    autoPressOwned: false,
+    autoPressProgress: 0,
   };
 }
 
 export type ParseResult = { ok: true; state: GameState } | { ok: false; reason: string };
 
-/**
- * Validates raw saved JSON. Migrations from older schema versions chain here
- * (v1 → v2 → …) once a v2 exists; today only v1 is known.
- */
+/** Validates raw saved JSON, upgrading older versions in order (v1 → v2). */
 export function parseSave(raw: unknown): ParseResult {
-  const parsed = SaveV1Schema.safeParse(raw);
-  if (!parsed.success) return { ok: false, reason: parsed.error.message };
-  return { ok: true, state: fromSave(parsed.data) };
+  const v2 = SaveV2Schema.safeParse(raw);
+  if (v2.success) return { ok: true, state: fromSave(v2.data) };
+  const v1 = SaveV1Schema.safeParse(raw);
+  if (v1.success) return { ok: true, state: fromSave(migrateV1(v1.data)) };
+  return { ok: false, reason: v2.error.message };
 }

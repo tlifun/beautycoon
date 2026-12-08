@@ -1,26 +1,34 @@
 import type Decimal from 'break_eternity.js';
 import type { Balance } from '../data/balanceSchema';
-import { incomePerSecond } from './economy';
+import { sell } from './economy';
 import type { GameState } from './state';
 
 export interface OfflineResult {
   /** Seconds that count toward the reward, after clamping. */
   seconds: number;
   gold: Decimal;
+  unitsSold: number;
+}
+
+/** Away time that counts, clamped: the device clock is untrusted, so backwards time gives zero. */
+export function offlineSeconds(balance: Balance, state: GameState, now: number): number {
+  const elapsed = (now - state.lastSavedAt) / 1000;
+  const cap = balance.offline.maxHours * 3600;
+  return Number.isFinite(elapsed) ? Math.min(cap, Math.max(0, elapsed)) : 0;
 }
 
 /**
- * Gold earned while away. Only money accrues offline (no events, no meter loss).
- * The device clock is untrusted: backwards time gives zero and long gaps are capped.
+ * Sales while away. Only money accrues offline: staff keep selling what is in stock,
+ * but nothing is gathered or pressed and no events happen.
  */
-export function offlineEarnings(balance: Balance, state: GameState, now: number): OfflineResult {
-  const elapsed = (now - state.lastSavedAt) / 1000;
-  const cap = balance.offline.maxHours * 3600;
-  const seconds = Number.isFinite(elapsed) ? Math.min(cap, Math.max(0, elapsed)) : 0;
-  const gold = incomePerSecond(balance, state)
-    .mul(seconds * balance.offline.efficiency)
-    .floor();
-  return { seconds, gold };
+export function applyOffline(
+  balance: Balance,
+  state: GameState,
+  now: number,
+): { state: GameState; result: OfflineResult } {
+  const seconds = offlineSeconds(balance, state, now);
+  const sale = sell(balance, state, seconds, balance.offline.efficiency);
+  return { state: sale.state, result: { seconds, gold: sale.gold, unitsSold: sale.unitsSold } };
 }
 
 /** Whether the away time is long enough to show the "welcome back" popup. */

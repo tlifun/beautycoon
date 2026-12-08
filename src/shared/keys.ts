@@ -9,8 +9,14 @@ export const StorageKey = {
 export const GameEvent = {
   StateChanged: 'state-changed',
   Earned: 'earned',
-  Tapped: 'tapped',
-  TapRequested: 'tap-requested',
   OfflineReady: 'offline-ready',
+  /** Phaser → controller: the player tapped an ingredient sprout. */
+  GatherRequested: 'gather-requested',
+  /** Controller → views: the result of a gather tap (accepted=false when the bag was full). */
+  Gathered: 'gathered',
+  Pressed: 'pressed',
+  ChapterCompleted: 'chapter-completed',
+  /** Phaser → UI: the player tapped the press machine. */
+  PressOpenRequested: 'press-open-requested',
 } as const;
 export type GameEvent = (typeof GameEvent)[keyof typeof GameEvent];

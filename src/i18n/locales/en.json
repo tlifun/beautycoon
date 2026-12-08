@@ -8,18 +8,18 @@
     "settings": "Settings"
   },
   "office": {
-    "tap_hint": "Tap to make products yourself · drag to look around"
+    "tap_hint": "Tap flowers, aloe and herbs to gather, then tap the press to make products"
   },
   "actions": {
     "hire": "Hire",
     "hire_desc": "Staff {{count}}/{{max}}",
     "hire_full": "The room is full",
     "equipment": "Equipment",
-    "equipment_desc": "Lv.{{level}} · output +{{bonus}}%",
+    "equipment_desc": "Lv.{{level}} · sell speed +{{bonus}}%",
     "marketing": "Flyers",
     "marketing_desc": "Lv.{{level}} · sell rate +{{bonus}}%",
     "price_title": "Price Lv.{{level}}",
-    "price_desc": "Price {{price}} · sell rate {{sold}}%",
+    "price_desc": "Price ×{{factor}} · sell rate {{sold}}%",
     "price_down": "Lower price",
     "price_up": "Raise price"
   },
@@ -48,7 +48,8 @@
     "phone": "Phone",
     "map": "Map",
     "shop_title": "Run the workshop",
-    "close": "Close"
+    "close": "Close",
+    "press": "Press"
   },
   "common": {
     "coming_soon": "Coming soon!"
@@ -59,5 +60,49 @@
     "store": "Store",
     "open_tag": "{{number}} {{name}}",
     "locked_tag": "{{name}} · coming soon"
+  },
+  "ingredient": {
+    "petal": "Petal",
+    "aloe": "Aloe",
+    "herb": "Herb",
+    "gained": "{{name}} +1",
+    "bag_full": "Your bag is full"
+  },
+  "recipe": {
+    "rose_cream": "Rose cream",
+    "aloe_gel": "Aloe gel"
+  },
+  "press": {
+    "title": "Press",
+    "bag": "Bag",
+    "stock": "Stock {{count}}",
+    "make": "Make",
+    "need": "Needs",
+    "units": "Makes {{count}} · {{value}} each",
+    "how": "Tap when the needle is in the pink centre!",
+    "push": "Press!",
+    "again": "Again",
+    "back": "Recipes",
+    "grade_perfect": "Perfect! Value ×{{mult}}",
+    "grade_good": "Normal quality",
+    "grade_miss": "Low quality… value ×{{mult}}",
+    "made": "+{{count}}",
+    "auto_made": "Auto press +{{count}}",
+    "auto_on": "The auto press is running",
+    "failed": "Not enough ingredients"
+  },
+  "chapter": {
+    "title": "Chapter 1",
+    "gather": "Gather ingredients {{count}}/{{goal}}",
+    "press": "Tap the press to make your first product",
+    "auto_press": "Buy the auto press {{percent}}%",
+    "done": "Chapter 1 complete!",
+    "auto_press_name": "Auto press",
+    "auto_press_desc": "Makes products by itself every {{seconds}}s from your ingredients",
+    "owned": "Owned",
+    "clear_title": "Chapter 1 complete!",
+    "clear_body": "The auto press has arrived. Just gather ingredients and it makes products for you.",
+    "clear_ok": "Great",
+    "locked": "Finish the earlier chapter goals to unlock"
   }
 }

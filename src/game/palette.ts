@@ -47,3 +47,10 @@ export const Palette = {
 export const HairColors = [0x6b4a3a, 0x2f2a33, 0xd88a4b] as const;
 export const ShirtColors = [0x9fd8ff, 0xffb3cc, 0xb8e6a8] as const;
 export const BottleColors = [0xffffff, 0xffd1e0, 0xd6f0ff] as const;
+
+/** Ingredient sprout colours (placeholder art). */
+export const SproutColors = {
+  petal: { main: 0xff8fb1, centre: 0xffe07a, dark: 0xe0668f },
+  aloe: { main: 0x7cc98a, centre: 0xe9fbe9, dark: 0x4fa063 },
+  herb: { main: 0x9bd77a, centre: 0xb59cf0, dark: 0x5f9a48 },
+} as const;
